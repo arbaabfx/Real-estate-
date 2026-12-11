@@ -5,6 +5,7 @@ const CONFIG = {
   phoneDigits: '',        // e.g. '919876543210' (country code + number, no + or spaces)
   whatsappDigits: '',     // e.g. '919876543210' — leave '' to open WhatsApp without a number
   email: 'hello@yourdomain.com',
+  autoImages: true,       // looks for img/p1-1.jpg … img/p9-4.jpg, img/hero.jpg, img/signature.jpg, img/advisor.jpg automatically
   formEndpoint: ''        // optional: Formspree / Make / Zapier / your API URL. Requests are POSTed as JSON when set.
 };
 
@@ -72,6 +73,10 @@ function paintIcons(root = document) { $$('[data-ic]', root).forEach(e => { if (
 
 /* ============ SVG scene engine ============ */
 const PAL = {
+  day:    { sky: ['#bcd9ea', '#d9ebf1', '#f3efe2', '#fbf1d8'], sun: '#fffbe6', wall: '#fbf8f2', wall2: '#d9cdb6', win: '#cfe6f0', unlit: '#8fb0c4', far: '#b7cbc2', mid: '#8db39a', ground: '#d8cdb2', water: '#7fd0dc', wb: '#4fa3b5', palm: '#3c5a40', g0: '#e4f2f8', g1: '#86aec4', day: true },
+  golden: { sky: ['#6fa3c4', '#c8d8d6', '#f2d9a6', '#f7b970'], sun: '#fff1c4', wall: '#f7efe0', wall2: '#d3bf9a', win: '#ffe6a8', unlit: '#7d93a3', far: '#9fb2a3', mid: '#6f9479', ground: '#cdbd98', water: '#6fc4cf', wb: '#3f93a3', palm: '#35513a', g0: '#f6e2bd', g1: '#7a96a8', day: true },
+  mist:   { sky: ['#9db9cf', '#c7d6df', '#e6e9e6', '#f2efe6'], sun: '#ffffff', wall: '#eef0ee', wall2: '#b9c3c5', win: '#d6e8f2', unlit: '#7b97aa', far: '#a9b9bb', mid: '#86a0a0', ground: '#c9c7b8', water: '#8bc3cf', wb: '#5c97a8', palm: '#44594a', g0: '#e8f3f8', g1: '#6f93aa', day: true },
+  sand:   { sky: ['#e3c9a5', '#f1dcbb', '#f8ead0', '#fcf3e0'], sun: '#fffaf0', wall: '#fbf5ea', wall2: '#d9c3a0', win: '#f5e2b8', unlit: '#9a9f9c', far: '#c9b894', mid: '#a9b58e', ground: '#dccdab', water: '#8fcfcf', wb: '#5aa5aa', palm: '#4b6140', g0: '#f8ebd0', g1: '#8ba0a8', day: true },
   dusk:  { sky: ['#1a1030', '#5a2a52', '#d9733f', '#f2b36b'], sun: '#ffd9a0', wall: '#e8dcc6', wall2: '#b9a98a', win: '#ffd27a', far: '#2a1a3a', mid: '#1a1226', ground: '#0e0a10', water: '#6c4a7a' },
   night: { sky: ['#04070f', '#0b1530', '#1c2e55', '#3c5a8a'], sun: '#dfe8ff', wall: '#cfd3dc', wall2: '#8e95a6', win: '#ffe3a3', far: '#0e1830', mid: '#08101f', ground: '#050810', water: '#24406e' },
   dawn:  { sky: ['#3b3358', '#a0627a', '#f0a07c', '#ffd9b0'], sun: '#fff0d0', wall: '#f3e9d8', wall2: '#c8b394', win: '#ffd89a', far: '#6a4a68', mid: '#3a2a44', ground: '#1a1218', water: '#c98a8a' },
@@ -81,11 +86,11 @@ const PAL = {
 
 function sky(id, c, w, h, withStars, seed) {
   const r = rng(seed); let st = '';
-  if (withStars) for (let i = 0; i < 46; i++) st += `<circle class="tw" cx="${(r() * w) | 0}" cy="${(r() * h * .5) | 0}" r="${(r() * 1.4 + .4).toFixed(1)}" fill="#fff" opacity="${(r() * .7 + .3).toFixed(2)}" style="animation-delay:${(r() * 3).toFixed(1)}s"/>`;
+  if (withStars && !c.day) for (let i = 0; i < 46; i++) st += `<circle class="tw" cx="${(r() * w) | 0}" cy="${(r() * h * .5) | 0}" r="${(r() * 1.4 + .4).toFixed(1)}" fill="#fff" opacity="${(r() * .7 + .3).toFixed(2)}" style="animation-delay:${(r() * 3).toFixed(1)}s"/>`;
   return `<defs><linearGradient id="sk${id}" x1="0" y1="0" x2="0" y2="1">${c.sky.map((s, i) => `<stop offset="${(i / 3).toFixed(2)}" stop-color="${s}"/>`).join('')}</linearGradient>
   <radialGradient id="sg${id}"><stop offset="0" stop-color="${c.sun}" stop-opacity=".95"/><stop offset="1" stop-color="${c.sun}" stop-opacity="0"/></radialGradient>
-  <linearGradient id="wt${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.water}"/><stop offset="1" stop-color="${c.mid}"/></linearGradient>
-  <linearGradient id="gl${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fb8d0" stop-opacity=".55"/><stop offset="1" stop-color="#1a2a40" stop-opacity=".85"/></linearGradient></defs>
+  <linearGradient id="wt${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.water}"/><stop offset="1" stop-color="${c.wb || c.mid}"/></linearGradient>
+  <linearGradient id="gl${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.g0 || '#9fb8d0'}" stop-opacity=".6"/><stop offset="1" stop-color="${c.g1 || '#1a2a40'}" stop-opacity=".85"/></linearGradient></defs>
   <rect width="${w}" height="${h}" fill="url(#sk${id})"/>${st}`;
 }
 function hills(c, w, y, seed, col, amp = 60) {
@@ -102,7 +107,7 @@ function windows(x, y, cols, rows, w, h, gx, gy, c, r, litP = .6) {
   let o = '';
   for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
     const lit = r() < litP;
-    o += `<rect x="${x + i * (w + gx)}" y="${y + j * (h + gy)}" width="${w}" height="${h}" rx="1" fill="${lit ? c.win : '#1c2230'}" opacity="${lit ? (.65 + r() * .35).toFixed(2) : .85}" ${lit && r() < .15 ? 'class="fl"' : ''}/>`;
+    o += `<rect x="${x + i * (w + gx)}" y="${y + j * (h + gy)}" width="${w}" height="${h}" rx="1" fill="${lit ? c.win : (c.unlit || '#1c2230')}" opacity="${lit ? (.65 + r() * .35).toFixed(2) : .85}" ${lit && r() < .15 ? 'class="fl"' : ''}/>`;
   }
   return o;
 }
@@ -130,7 +135,7 @@ function villa(id, c, r, W = 800, H = 600) {
   s += `<rect x="${W * .1}" y="${gy + 18}" width="${W * .62}" height="${H * .1}" rx="10" fill="none" stroke="${c.wall}" stroke-width="3" opacity=".6"/>`;
   s += `<g opacity=".5">${[0, 1, 2, 3].map(i => `<rect class="ripple" style="animation-delay:${i * .6}s" x="${W * .16 + i * 60}" y="${gy + 26 + i * 8}" width="${W * .26 - i * 20}" height="3" rx="1.5" fill="${c.win}"/>`).join('')}</g>`;
   s += `<rect x="${x0 + 16}" y="${gy + 14}" width="${W * .3}" height="6" fill="${c.win}" opacity=".35"/>`;
-  s += palm(W * .06, gy + 6, 1.1, '#0a1208') + palm(W * .9, gy + 10, 1.3, '#0a1208') + palm(W * .78, gy + 4, .8, '#0a1208');
+  s += palm(W * .06, gy + 6, 1.1, (c.palm || '#0a1208')) + palm(W * .9, gy + 10, 1.3, (c.palm || '#0a1208')) + palm(W * .78, gy + 4, .8, (c.palm || '#0a1208'));
   s += `<rect y="${H - 36}" width="${W}" height="36" fill="${c.ground}"/>`;
   return s;
 }
@@ -158,10 +163,10 @@ function apartment(id, c, r, W = 800, H = 600) {
   s += `<rect x="${bx - 12}" y="${by - 14}" width="${bw + 24}" height="14" fill="#2b2418"/>`;
   for (let j = 0; j < rows; j++) for (let i = 0; i < 6; i++) {
     const x = bx + 14 + i * (bw - 28) / 6, y = by + 8 + j * rh, lit = r() < .62;
-    s += `<rect x="${x}" y="${y}" width="${(bw - 28) / 6 - 14}" height="${rh - 22}" fill="${lit ? c.win : '#1c2230'}" opacity="${lit ? .85 : .9}" ${lit && r() < .12 ? 'class="fl"' : ''}/><rect x="${x - 4}" y="${y + rh - 20}" width="${(bw - 28) / 6 - 6}" height="5" fill="${c.wall2}"/>`;
+    s += `<rect x="${x}" y="${y}" width="${(bw - 28) / 6 - 14}" height="${rh - 22}" fill="${lit ? c.win : (c.unlit || '#1c2230')}" opacity="${lit ? .85 : .9}" ${lit && r() < .12 ? 'class="fl"' : ''}/><rect x="${x - 4}" y="${y + rh - 20}" width="${(bw - 28) / 6 - 6}" height="5" fill="${c.wall2}"/>`;
   }
   s += `<rect x="${bx + bw / 2 - 40}" y="${H - 100}" width="80" height="60" fill="${c.win}" opacity=".7"/>`;
-  s += palm(bx - 30, H - 40, 1, '#0a1208') + palm(bx + bw + 40, H - 40, 1.1, '#0a1208');
+  s += palm(bx - 30, H - 40, 1, (c.palm || '#0a1208')) + palm(bx + bw + 40, H - 40, 1.1, (c.palm || '#0a1208'));
   s += `<rect y="${H - 40}" width="${W}" height="40" fill="${c.ground}"/>`;
   return s;
 }
@@ -173,7 +178,7 @@ function plot(id, c, r, W = 800, H = 600) {
   s += `<path d="M${W * .22} ${H * .94} L${W * .38} ${H * .7} L${W * .64} ${H * .7} L${W * .86} ${H * .94}Z" fill="none" stroke="${c.win}" stroke-width="2.5" stroke-dasharray="10 8"/>`;
   s += `<path d="M${W * .5} ${H * .7} L${W * .54} ${H * .94} M${W * .30} ${H * .82} L${W * .78} ${H * .82}" stroke="${c.win}" stroke-width="1.2" opacity=".5" stroke-dasharray="6 6"/>`;
   [[.22, .94], [.38, .7], [.64, .7], [.86, .94]].forEach(([a, b]) => s += `<g transform="translate(${W * a} ${H * b})"><line y2="-46" stroke="${c.wall}" stroke-width="3"/><path d="M0 -46 L26 -38 L0 -30Z" fill="${c.win}"/></g>`);
-  s += palm(W * .1, H * .78, 1.2, '#0a1208') + palm(W * .92, H * .76, 1, '#0a1208');
+  s += palm(W * .1, H * .78, 1.2, (c.palm || '#0a1208')) + palm(W * .92, H * .76, 1, (c.palm || '#0a1208'));
   return s;
 }
 function commercial(id, c, r, W = 800, H = 600) { return tower(id, c, r, W, H, 'comm'); }
@@ -187,25 +192,25 @@ function scene(type, pal, seed, W = 800, H = 600) {
 /* ============ data (SAMPLE — replace with real listings) ============ */
 const AM = { pool: 'Infinity Pool', gym: 'Private Gym', spa: 'Spa & Sauna', car: 'Multi-Car Garage', cinema: 'Home Cinema', leaf: 'Landscaped Garden', wifi: 'Smart Home', concierge: '24×7 Concierge', sofa: 'Designer Interiors', sun: 'Sky Terrace', shield: 'Gated Security', home: 'Staff Quarters' };
 const PROPS = [
-  { id: 'p1', images: [], t: 'Palm Crest Villa', type: 'Villa', city: 'Mumbai', area: 'Juhu', beds: 6, baths: 7, sq: 9200, for: 'Buy', pal: 'dusk', tag: 'Signature', am: ['pool', 'cinema', 'gym', 'spa', 'car', 'leaf', 'wifi', 'shield'], d: 'A six-bedroom contemporary estate with a double-height glass salon, infinity pool and private cinema, set behind a gated landscaped drive.' },
-  { id: 'p2', images: [], t: 'The Skyline Penthouse', type: 'Penthouse', city: 'Mumbai', area: 'Worli', beds: 5, baths: 6, sq: 6800, for: 'Buy', pal: 'night', tag: 'New', am: ['sun', 'pool', 'concierge', 'gym', 'wifi', 'car', 'spa'], d: 'A full-floor sky residence with wraparound terraces, a private lift lobby and uninterrupted sea and skyline views.' },
-  { id: 'p3', images: [], t: 'Marina Crown Villa', type: 'Villa', city: 'Dubai', area: 'Palm Jumeirah', beds: 7, baths: 8, sq: 11500, for: 'Buy', pal: 'gold', tag: 'Waterfront', am: ['pool', 'spa', 'cinema', 'gym', 'car', 'concierge', 'leaf', 'wifi'], d: 'A beachfront signature villa with private jetty access, a resort-style pool deck and a grand double-height entrance.' },
-  { id: 'p4', images: [], t: 'Aravali Estate', type: 'Villa', city: 'Delhi NCR', area: 'Gurugram', beds: 5, baths: 6, sq: 8400, for: 'Buy', pal: 'dawn', tag: 'Gated', am: ['leaf', 'pool', 'gym', 'car', 'shield', 'home', 'sofa'], d: 'A sprawling farmhouse-style estate framed by the Aravali greens, with sunlit courtyards and entertainer\'s lawns.' },
-  { id: 'p5', images: [], t: 'Downtown Sky Residence', type: 'Penthouse', city: 'Dubai', area: 'Downtown', beds: 4, baths: 5, sq: 5200, for: 'Buy', pal: 'night', tag: 'Iconic View', am: ['sun', 'concierge', 'gym', 'pool', 'wifi', 'spa'], d: 'A tower-top penthouse with floor-to-ceiling glazing, designer finishes and a ringside view of the skyline.' },
-  { id: 'p6', images: [], t: 'Lutyens Garden Apartment', type: 'Apartment', city: 'Delhi NCR', area: 'New Delhi', beds: 4, baths: 4, sq: 3600, for: 'Buy', pal: 'dawn', tag: 'Prime', am: ['leaf', 'concierge', 'car', 'sofa', 'shield', 'wifi'], d: 'A refined residence in a tree-lined enclave with generous interiors, a private garden and quiet, dignified surroundings.' },
-  { id: 'p7', images: [], t: 'Bay View Residences', type: 'Apartment', city: 'Mumbai', area: 'Bandra', beds: 3, baths: 4, sq: 2400, for: 'Rent', pal: 'teal', tag: 'Ready', am: ['gym', 'pool', 'concierge', 'car', 'wifi', 'shield'], d: 'A bright, move-in-ready sea-facing apartment in a premium tower with resort-grade amenities.' },
-  { id: 'p8', images: [], t: 'Coastal Reserve Plot', type: 'Plot', city: 'Goa', area: 'North Goa', beds: 0, baths: 0, sq: 24000, for: 'Buy', pal: 'gold', tag: 'Investment', am: ['leaf', 'shield', 'sun'], d: 'A rare, clear-title freehold plot close to the coast, ideal for a private villa or a boutique hospitality project.' },
-  { id: 'p9', images: [], t: 'Meridian Business Tower', type: 'Commercial', city: 'Delhi NCR', area: 'Golf Course Road', beds: 0, baths: 0, sq: 18000, for: 'Rent', pal: 'teal', tag: 'Grade A', am: ['concierge', 'car', 'wifi', 'shield', 'gym'], d: 'Grade-A office floors with column-free plates, premium lobbies and ample parking for landmark corporate occupiers.' }
+  { id: 'p1', images: [], t: 'Palm Crest Villa', type: 'Villa', city: 'Mumbai', area: 'Juhu', beds: 6, baths: 7, sq: 9200, for: 'Buy', pal: 'golden', tag: 'Signature', am: ['pool', 'cinema', 'gym', 'spa', 'car', 'leaf', 'wifi', 'shield'], d: 'A six-bedroom contemporary estate with a double-height glass salon, infinity pool and private cinema, set behind a gated landscaped drive.' },
+  { id: 'p2', images: [], t: 'The Skyline Penthouse', type: 'Penthouse', city: 'Mumbai', area: 'Worli', beds: 5, baths: 6, sq: 6800, for: 'Buy', pal: 'mist', tag: 'New', am: ['sun', 'pool', 'concierge', 'gym', 'wifi', 'car', 'spa'], d: 'A full-floor sky residence with wraparound terraces, a private lift lobby and uninterrupted sea and skyline views.' },
+  { id: 'p3', images: [], t: 'Marina Crown Villa', type: 'Villa', city: 'Dubai', area: 'Palm Jumeirah', beds: 7, baths: 8, sq: 11500, for: 'Buy', pal: 'day', tag: 'Waterfront', am: ['pool', 'spa', 'cinema', 'gym', 'car', 'concierge', 'leaf', 'wifi'], d: 'A beachfront signature villa with private jetty access, a resort-style pool deck and a grand double-height entrance.' },
+  { id: 'p4', images: [], t: 'Aravali Estate', type: 'Villa', city: 'Delhi NCR', area: 'Gurugram', beds: 5, baths: 6, sq: 8400, for: 'Buy', pal: 'sand', tag: 'Gated', am: ['leaf', 'pool', 'gym', 'car', 'shield', 'home', 'sofa'], d: 'A sprawling farmhouse-style estate framed by the Aravali greens, with sunlit courtyards and entertainer\'s lawns.' },
+  { id: 'p5', images: [], t: 'Downtown Sky Residence', type: 'Penthouse', city: 'Dubai', area: 'Downtown', beds: 4, baths: 5, sq: 5200, for: 'Buy', pal: 'mist', tag: 'Iconic View', am: ['sun', 'concierge', 'gym', 'pool', 'wifi', 'spa'], d: 'A tower-top penthouse with floor-to-ceiling glazing, designer finishes and a ringside view of the skyline.' },
+  { id: 'p6', images: [], t: 'Lutyens Garden Apartment', type: 'Apartment', city: 'Delhi NCR', area: 'New Delhi', beds: 4, baths: 4, sq: 3600, for: 'Buy', pal: 'sand', tag: 'Prime', am: ['leaf', 'concierge', 'car', 'sofa', 'shield', 'wifi'], d: 'A refined residence in a tree-lined enclave with generous interiors, a private garden and quiet, dignified surroundings.' },
+  { id: 'p7', images: [], t: 'Bay View Residences', type: 'Apartment', city: 'Mumbai', area: 'Bandra', beds: 3, baths: 4, sq: 2400, for: 'Rent', pal: 'day', tag: 'Ready', am: ['gym', 'pool', 'concierge', 'car', 'wifi', 'shield'], d: 'A bright, move-in-ready sea-facing apartment in a premium tower with resort-grade amenities.' },
+  { id: 'p8', images: [], t: 'Coastal Reserve Plot', type: 'Plot', city: 'Goa', area: 'North Goa', beds: 0, baths: 0, sq: 24000, for: 'Buy', pal: 'golden', tag: 'Investment', am: ['leaf', 'shield', 'sun'], d: 'A rare, clear-title freehold plot close to the coast, ideal for a private villa or a boutique hospitality project.' },
+  { id: 'p9', images: [], t: 'Meridian Business Tower', type: 'Commercial', city: 'Delhi NCR', area: 'Golf Course Road', beds: 0, baths: 0, sq: 18000, for: 'Rent', pal: 'mist', tag: 'Grade A', am: ['concierge', 'car', 'wifi', 'shield', 'gym'], d: 'Grade-A office floors with column-free plates, premium lobbies and ample parking for landmark corporate occupiers.' }
 ];
 const byId = id => PROPS.find(p => p.id === id);
 
 /* ============ hero art ============ */
-function heroArt(pal = 'dusk') {
-  const W = 1600, H = 900, c = PAL[pal] || PAL.dusk, r = rng(5), id = ++_uid;
+function heroArt(pal = 'golden') {
+  const W = 1600, H = 900, c = PAL[pal] || PAL.golden, r = rng(5), id = ++_uid;
   let layers = '';
   const L = (depth, inner) => `<g class="par" data-d="${depth}">${inner}</g>`;
   layers += L(0, `<defs><linearGradient id="sk${id}" x1="0" y1="0" x2="0" y2="1">${c.sky.map((s, i) => `<stop offset="${(i / 3).toFixed(2)}" stop-color="${s}"/>`).join('')}</linearGradient><radialGradient id="sg${id}"><stop offset="0" stop-color="${c.sun}" stop-opacity=".9"/><stop offset="1" stop-color="${c.sun}" stop-opacity="0"/></radialGradient><linearGradient id="wt${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.water}"/><stop offset="1" stop-color="${c.mid}"/></linearGradient><linearGradient id="gl${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.win}" stop-opacity=".7"/><stop offset="1" stop-color="${c.far}" stop-opacity=".9"/></linearGradient></defs><rect x="-60" y="-40" width="${W + 120}" height="${H + 80}" fill="url(#sk${id})"/>` +
-    Array.from({ length: 80 }, () => `<circle class="tw" cx="${r() * W | 0}" cy="${r() * H * .5 | 0}" r="${(r() * 1.5 + .4).toFixed(1)}" fill="#fff" opacity="${(r() * .6 + .3).toFixed(2)}" style="animation-delay:${(r() * 3).toFixed(1)}s"/>`).join(''));
+    Array.from({ length: c.day ? 0 : 80 }, () => `<circle class="tw" cx="${r() * W | 0}" cy="${r() * H * .5 | 0}" r="${(r() * 1.5 + .4).toFixed(1)}" fill="#fff" opacity="${(r() * .6 + .3).toFixed(2)}" style="animation-delay:${(r() * 3).toFixed(1)}s"/>`).join(''));
   layers += L(1, `<circle cx="1180" cy="430" r="260" fill="url(#sg${id})"/><circle cx="1180" cy="430" r="46" fill="${c.sun}"/>`);
   layers += L(2, hills(c, W + 200, 520, 3, c.far, 100).replace('M0', 'M-100'));
   layers += L(3, hills(c, W + 200, 600, 11, c.mid, 60));
@@ -220,13 +225,13 @@ function heroArt(pal = 'dusk') {
   v += [0, 1, 2, 3, 4].map(i => `<rect class="ripple" style="animation-delay:${i * .7}s" x="${600 + i * 40}" y="${gy + 34 + i * 16}" width="${360 - i * 36}" height="4" rx="2" fill="${c.win}" opacity=".55"/>`).join('');
   v += `<rect x="540" y="${gy + 12}" width="500" height="8" fill="${c.win}" opacity=".35"/>`;
   layers += L(5, `<g transform="translate(240 -40)">${v}</g>`);
-  layers += L(8, palm(300, gy + 80, 2.2, '#0a0710') + palm(1500, gy + 90, 2.6, '#0a0710') + palm(1380, gy + 60, 1.5, '#0a0710') + `<rect x="-60" y="${H - 40}" width="${W + 120}" height="100" fill="#07050a"/>`);
+  layers += L(8, palm(300, gy + 80, 2.2, (c.palm || '#0a0710')) + palm(1500, gy + 90, 2.6, (c.palm || '#0a0710')) + palm(1380, gy + 60, 1.5, (c.palm || '#0a0710')) + `<rect x="-60" y="${H - 40}" width="${W + 120}" height="100" fill="${c.ground}"/>`);
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">${layers}</svg>`;
 }
 
 /* ============ panorama ============ */
 function panorama() {
-  const W = 2600, H = 620, c = PAL.gold, r = rng(77), id = ++_uid;
+  const W = 2600, H = 620, c = PAL.golden, r = rng(77), id = ++_uid;
   let s = sky(id, c, W, H, true, 91);
   s += `<circle cx="2000" cy="230" r="150" fill="url(#sg${id})"/><circle cx="2000" cy="230" r="30" fill="${c.sun}"/>` + hills(c, W, 330, 4, c.far, 80) + hills(c, W, 400, 6, c.mid, 50);
   const gy = 470;
@@ -235,10 +240,10 @@ function panorama() {
   s += `<rect x="280" y="${gy - 154}" width="520" height="140" fill="url(#gl${id})" stroke="#2b2418" stroke-width="3"/>` + [1, 2, 3, 4, 5, 6].map(i => `<line x1="${280 + i * 74}" y1="${gy - 154}" x2="${280 + i * 74}" y2="${gy - 14}" stroke="#2b2418" stroke-width="3"/>`).join('');
   s += windows(480, gy - 266, 5, 1, 56, 80, 12, 0, c, r, .9) + `<rect x="820" y="${gy - 154}" width="200" height="140" fill="${c.win}" opacity=".9" class="fl"/>`;
   s += `<rect x="1180" y="${gy + 10}" width="640" height="130" rx="16" fill="url(#wt${id})"/><rect x="1180" y="${gy + 10}" width="640" height="130" rx="16" fill="none" stroke="${c.wall}" stroke-width="4" opacity=".6"/>` + [0, 1, 2, 3, 4].map(i => `<rect class="ripple" style="animation-delay:${i * .6}s" x="${1260 + i * 50}" y="${gy + 28 + i * 18}" width="${460 - i * 50}" height="4" rx="2" fill="${c.win}" opacity=".55"/>`).join('');
-  s += `<g>${[0, 1, 2, 3, 4, 5].map(i => `<g transform="translate(${1880 + i * 90} ${gy + 20})"><path d="M0 0 Q-20 -40 0 -70 Q20 -40 0 0Z" fill="#0f2a12" opacity=".95"/><circle cx="0" cy="-84" r="22" fill="#143a18"/></g>`).join('')}</g>`;
-  s += palm(150, gy + 30, 1.8, '#0a0904') + palm(1100, gy + 40, 1.5, '#0a0904') + palm(2400, gy + 30, 2, '#0a0904');
+  s += `<g>${[0, 1, 2, 3, 4, 5].map(i => `<g transform="translate(${1880 + i * 90} ${gy + 20})"><path d="M0 0 Q-20 -40 0 -70 Q20 -40 0 0Z" fill="#3f6b45" opacity=".95"/><circle cx="0" cy="-84" r="22" fill="#4f8052"/></g>`).join('')}</g>`;
+  s += palm(150, gy + 30, 1.8, (c.palm || '#0a0904')) + palm(1100, gy + 40, 1.5, (c.palm || '#0a0904')) + palm(2400, gy + 30, 2, (c.palm || '#0a0904'));
   s += `<rect x="2150" y="${gy - 140}" width="340" height="140" fill="${c.wall2}"/><rect x="2130" y="${gy - 150}" width="380" height="12" fill="#2b2418"/>` + windows(2170, gy - 120, 4, 1, 60, 100, 14, 0, c, r, 1);
-  s += `<rect y="${H - 34}" width="${W}" height="34" fill="#070502"/>`;
+  s += `<rect y="${H - 34}" width="${W}" height="34" fill="${c.ground}"/>`;
   const hot = (x, y, key) => `<g class="hot" data-k="${key}" tabindex="0" role="button" aria-label="${key}" transform="translate(${x} ${y})"><circle class="p" r="14" fill="#E6CC8E"/><circle r="14" fill="#C9A45C" stroke="#fff" stroke-width="2"/><path d="M-5 0h10M0 -5v10" stroke="#16110a" stroke-width="2.2"/></g>`;
   s += hot(540, gy - 90, 'Double-height glass salon') + hot(1500, gy + 70, 'Infinity pool') + hot(2000, gy - 70, 'Landscaped garden') + hot(920, gy - 80, 'Private cinema wing') + hot(2320, gy - 80, 'Guest pavilion') + hot(660, gy - 240, 'Sky lounge terrace');
   return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="false">${s}</svg>`;
@@ -246,15 +251,15 @@ function panorama() {
 
 /* ============ advisor art ============ */
 function advisorArt() {
-  return `<svg viewBox="0 0 400 500"><defs><linearGradient id="av" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2012"/><stop offset="1" stop-color="#0b0a08"/></linearGradient><linearGradient id="avg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E6CC8E"/><stop offset="1" stop-color="#8A6A33"/></linearGradient></defs>
-  <rect width="400" height="500" fill="url(#av)"/><path d="M60 500V210a140 140 0 0 1 280 0v290" fill="none" stroke="url(#avg)" stroke-width="2"/><path d="M80 500V215a120 120 0 0 1 240 0v285" fill="none" stroke="#C9A45C" stroke-opacity=".3"/>
-  <circle cx="200" cy="200" r="58" fill="#3a2d1a" stroke="url(#avg)" stroke-width="2"/><path d="M80 500c0-90 50-140 120-140s120 50 120 140z" fill="#3a2d1a" stroke="url(#avg)" stroke-width="2"/><path d="M168 362l32 50 32-50" fill="none" stroke="#C9A45C" stroke-width="2"/>
-  <text x="200" y="468" text-anchor="middle" font-family="Cinzel,serif" font-size="14" letter-spacing="6" fill="#C9A45C">YOUR ADVISOR</text><text x="200" y="40" text-anchor="middle" font-family="Josefin Sans,sans-serif" font-size="11" letter-spacing="4" fill="#B9AE98">PLACEHOLDER — ADD PHOTO</text></svg>`;
+  return `<svg viewBox="0 0 400 500"><defs><linearGradient id="av" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6eedd"/><stop offset="1" stop-color="#d9c7a1"/></linearGradient><linearGradient id="avg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C9A45C"/><stop offset="1" stop-color="#8C6724"/></linearGradient></defs>
+  <rect width="400" height="500" fill="url(#av)"/><path d="M60 500V210a140 140 0 0 1 280 0v290" fill="none" stroke="url(#avg)" stroke-width="2"/><path d="M80 500V215a120 120 0 0 1 240 0v285" fill="none" stroke="#8C6724" stroke-opacity=".3"/>
+  <circle cx="200" cy="200" r="58" fill="#ead9b4" stroke="url(#avg)" stroke-width="2"/><path d="M80 500c0-90 50-140 120-140s120 50 120 140z" fill="#ead9b4" stroke="url(#avg)" stroke-width="2"/><path d="M168 362l32 50 32-50" fill="none" stroke="#8C6724" stroke-width="2"/>
+  <text x="200" y="468" text-anchor="middle" font-family="Cinzel,serif" font-size="14" letter-spacing="6" fill="#8C6724">YOUR ADVISOR</text><text x="200" y="40" text-anchor="middle" font-family="Josefin Sans,sans-serif" font-size="11" letter-spacing="4" fill="#5E564A">PLACEHOLDER — ADD PHOTO</text></svg>`;
 }
 
 /* ============ data enrichment (SAMPLE values — replace with real data) ============ */
 PROPS.forEach(p => {
-  p.images = p.images || [];                       // add real photo URLs: images: ['img/p1-1.jpg', 'img/p1-2.jpg']
+  p._auto = !(p.images && p.images.length); if (p._auto && CONFIG.autoImages) p.images = [1, 2, 3, 4].map(n => `img/${p.id}-${n}.jpg`); else p.images = p.images || [];                       // add real photo URLs: images: ['img/p1-1.jpg', 'img/p1-2.jpg']
   p.priceCr = p.priceCr ?? null;                   // add a number in Crore (e.g. 42.5) to show price + price per sq ft
   p.carpet = p.type === 'Plot' ? null : Math.round(p.sq * (p.type === 'Commercial' ? .72 : .78) / 10) * 10;  // indicative estimate
   p.rera = p.rera || 'XXXXXXXX';
@@ -286,7 +291,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion:reduce)').matches;
 function injectLD() {
   const ld = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'RealEstateAgent', '@id': BASE + '#agent', name: CONFIG.brand, url: BASE, email: CONFIG.email, ...(CONFIG.phoneDigits ? { telephone: '+' + CONFIG.phoneDigits } : {}), description: 'Luxury villas, penthouses, apartments, plots and commercial properties in Mumbai, Delhi NCR, Dubai and Goa.', areaServed: ['Mumbai', 'Delhi NCR', 'Dubai', 'Goa'].map(n => ({ '@type': 'City', name: n })) },
-    { '@type': 'ItemList', name: 'Featured Luxury Properties', itemListElement: PROPS.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: BASE + '?property=' + p.id, item: { '@type': 'RealEstateListing', name: p.t, url: BASE + '?property=' + p.id, description: p.d, about: { '@type': 'Place', name: p.t, address: { '@type': 'PostalAddress', addressLocality: p.area, addressRegion: p.city }, floorSize: { '@type': 'QuantitativeValue', value: p.sq, unitCode: 'FTK' } }, ...(p.images[0] ? { image: p.images } : {}), provider: { '@id': BASE + '#agent' } } })) }
+    { '@type': 'ItemList', name: 'Featured Luxury Properties', itemListElement: PROPS.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: BASE + '?property=' + p.id, item: { '@type': 'RealEstateListing', name: p.t, url: BASE + '?property=' + p.id, description: p.d, about: { '@type': 'Place', name: p.t, address: { '@type': 'PostalAddress', addressLocality: p.area, addressRegion: p.city }, floorSize: { '@type': 'QuantitativeValue', value: p.sq, unitCode: 'FTK' } }, ...(!p._auto && p.images[0] ? { image: p.images } : {}), provider: { '@id': BASE + '#agent' } } })) }
   ] };
   const s = document.createElement('script'); s.type = 'application/ld+json'; s.textContent = JSON.stringify(ld); document.head.appendChild(s);
 }
@@ -430,6 +435,7 @@ function renderLB() {
 const lbStep = d => { const n = slides(curProp).length; lbS.i = (lbS.i + d + n) % n; renderLB(); };
 document.addEventListener('error', e => {          // graceful fallback: failed photos drop out, SVG scene remains
   const t = e.target; if (!t || t.tagName !== 'IMG' || !t.dataset.fb) return;
+  if (t.dataset.fb === 'ph') { t.remove(); return; }
   if (t.dataset.fb === 'card') { bad.add(t.getAttribute('src')); t.remove(); return; }
   bad.add(t.getAttribute('src')); if (curProp) { renderGallery(); if (!$('#lb').hidden) renderLB(); }
 }, true);
@@ -449,7 +455,7 @@ function floorplan(p) {
   };
   let g = '';
   FP_RECT.forEach((r, i) => { g += `<g class="room" data-i="${i}" tabindex="0" role="button" aria-label="${esc(set[i][0])}: ${esc(set[i][1])}"><rect class="rm ${i === 4 && water ? 'water' : ''}" x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="4"/>${deco(i, r)}<text class="rl" x="${r[0] + r[2] / 2}" y="${r[1] + 22}" text-anchor="middle">${esc(set[i][0])}</text></g>`; });
-  return `<div class="fp"><svg viewBox="0 0 600 395" role="group" aria-label="Interactive floor plan"><rect width="600" height="395" fill="#0f0c09"/>${g}<g transform="translate(556 372)" fill="#C9A45C" font-family="Josefin Sans,sans-serif" font-size="11" text-anchor="middle"><path d="M0 -12l5 14-5-4-5 4z"/><text y="12">N</text></g></svg>
+  return `<div class="fp"><svg viewBox="0 0 600 395" role="group" aria-label="Interactive floor plan"><rect width="600" height="395" fill="#fbf8f1"/>${g}<g transform="translate(556 372)" fill="#C9A45C" font-family="Josefin Sans,sans-serif" font-size="11" text-anchor="middle"><path d="M0 -12l5 14-5-4-5 4z"/><text y="12">N</text></g></svg>
   <div class="fp-info glass" id="fpInfo" aria-live="polite"></div><p class="fine">Indicative layout and dimensions — replace with the architect's plan.</p></div>`;
 }
 function selectRoom(i) {
@@ -462,18 +468,18 @@ function selectRoom(i) {
 function nbMap(city, off, label) {
   const m = MARKET[city] || MARKET['Mumbai'], ang = [-148, -34, 22, 158, 90], cx = 300, cy = 205;
   const mins = m.poi.map((v, i) => Math.max(5, v + (((off * 7 + i * 3) % 5) - 2)));
-  let s = `<svg viewBox="0 0 600 410" class="nbmap" role="img" aria-label="Drive times from ${esc(label)}: ${mins.map((v, i) => POI[i][1] + ' ' + v + ' minutes').join(', ')}"><defs><radialGradient id="nbg${off}${city.length}" cx=".5" cy=".5" r=".7"><stop offset="0" stop-color="#2a2012"/><stop offset="1" stop-color="#0d0b08"/></radialGradient></defs><rect width="600" height="410" fill="url(#nbg${off}${city.length})"/>`;
-  for (let i = 1; i < 12; i++) s += `<path d="M${i * 50} 0V410M0 ${i * 38}H600" stroke="#C9A45C" stroke-opacity=".06"/>`;
-  s += `<path d="M0 330C120 280 220 330 330 260S520 180 600 210" stroke="#C9A45C" stroke-opacity=".18" stroke-width="10" fill="none"/><path d="M80 0C140 120 230 160 300 205S420 340 470 410" stroke="#C9A45C" stroke-opacity=".12" stroke-width="7" fill="none"/>`;
-  [15, 30, 45].forEach(mn => { const r = 60 + mn * 3.2; s += `<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r * .72}" fill="none" stroke="#C9A45C" stroke-opacity=".22" stroke-dasharray="3 7"/><text x="${cx + r * .7 + 4}" y="${cy - r * .5 - 2}" fill="#8A6A33" font-size="10" font-family="Josefin Sans,sans-serif">${mn} min</text>`; });
+  let s = `<svg viewBox="0 0 600 410" class="nbmap" role="img" aria-label="Drive times from ${esc(label)}: ${mins.map((v, i) => POI[i][1] + ' ' + v + ' minutes').join(', ')}"><defs><radialGradient id="nbg${off}${city.length}" cx=".5" cy=".5" r=".7"><stop offset="0" stop-color="#fbf8f1"/><stop offset="1" stop-color="#ece4d4"/></radialGradient></defs><rect width="600" height="410" fill="url(#nbg${off}${city.length})"/>`;
+  for (let i = 1; i < 12; i++) s += `<path d="M${i * 50} 0V410M0 ${i * 38}H600" stroke="#8C6724" stroke-opacity=".06"/>`;
+  s += `<path d="M0 330C120 280 220 330 330 260S520 180 600 210" stroke="#8C6724" stroke-opacity=".18" stroke-width="10" fill="none"/><path d="M80 0C140 120 230 160 300 205S420 340 470 410" stroke="#8C6724" stroke-opacity=".12" stroke-width="7" fill="none"/>`;
+  [15, 30, 45].forEach(mn => { const r = 60 + mn * 3.2; s += `<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r * .72}" fill="none" stroke="#8C6724" stroke-opacity=".22" stroke-dasharray="3 7"/><text x="${cx + r * .7 + 4}" y="${cy - r * .5 - 2}" fill="#6E5220" font-size="10" font-family="Josefin Sans,sans-serif">${mn} min</text>`; });
   mins.forEach((v, i) => {
     const a = ang[i] * Math.PI / 180, r = Math.min(60 + v * 3.2, 178), x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * .72;
     const ly = i === 4 ? y - 32 : y + 36;
-    s += `<line class="route" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#C9A45C" stroke-opacity=".6" stroke-dasharray="5 6"/>
-    <g><circle cx="${x}" cy="${y}" r="20" fill="#14110D" stroke="#C9A45C" stroke-width="1.5"/><svg x="${x - 11}" y="${y - 11}" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E6CC8E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${P[POI[i][0]]}</svg>
-    <text x="${x}" y="${ly}" text-anchor="middle" fill="#F4EDE0" font-size="13" font-weight="600" font-family="Josefin Sans,sans-serif">${v} min</text><text x="${x}" y="${ly + 14}" text-anchor="middle" fill="#B9AE98" font-size="10.5" font-family="Josefin Sans,sans-serif">${POI[i][1]}</text></g>`;
+    s += `<line class="route" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#8C6724" stroke-opacity=".6" stroke-dasharray="5 6"/>
+    <g><circle cx="${x}" cy="${y}" r="20" fill="#ffffff" stroke="#8C6724" stroke-width="1.5"/><svg x="${x - 11}" y="${y - 11}" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6E5220" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${P[POI[i][0]]}</svg>
+    <text x="${x}" y="${ly}" text-anchor="middle" fill="#1F1B15" font-size="13" font-weight="600" font-family="Josefin Sans,sans-serif">${v} min</text><text x="${x}" y="${ly + 14}" text-anchor="middle" fill="#5E564A" font-size="10.5" font-family="Josefin Sans,sans-serif">${POI[i][1]}</text></g>`;
   });
-  s += `<circle class="hub" cx="${cx}" cy="${cy}" r="26" fill="#C9A45C" fill-opacity=".25"/><circle cx="${cx}" cy="${cy}" r="18" fill="#C9A45C"/><svg x="${cx - 11}" y="${cy - 11}" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16110a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P.home}</svg><text x="${cx}" y="${cy + 40}" text-anchor="middle" fill="#E6CC8E" font-size="11" letter-spacing="2" font-family="Josefin Sans,sans-serif">${esc(label.toUpperCase())}</text></svg>`;
+  s += `<circle class="hub" cx="${cx}" cy="${cy}" r="26" fill="#8C6724" fill-opacity=".25"/><circle cx="${cx}" cy="${cy}" r="18" fill="#8C6724"/><svg x="${cx - 11}" y="${cy - 11}" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P.home}</svg><text x="${cx}" y="${cy + 40}" text-anchor="middle" fill="#6E5220" font-size="11" letter-spacing="2" font-family="Josefin Sans,sans-serif">${esc(label.toUpperCase())}</text></svg>`;
   return s;
 }
 function statsHTML(city, area) {
@@ -670,10 +676,10 @@ function initVault() {
 /* ============ static sections ============ */
 function buildStatic() {
   $('#heroArt').innerHTML = heroArt();
-  $('#sigArt').innerHTML = scene('Villa', 'gold', 4, 1000, 800);
+  $('#sigArt').innerHTML = scene('Villa', 'golden', 4, 1000, 800);
   $('#sigAmen').innerHTML = byId('p1').am.slice(0, 6).map(a => `<li>${ic(a)}${AM[a]}</li>`).join('');
   $('#advArt').innerHTML = advisorArt(); $('#panoTrack').innerHTML = panorama();
-  const cats = [['Villa', 'Luxury Villas', 'Private estates', 'dusk'], ['Penthouse', 'Sky Penthouses', 'Above the city', 'night'], ['Apartment', 'Apartments', 'Premium living', 'dawn'], ['Plot', 'Plots & Land', 'Build your own', 'gold'], ['Commercial', 'Commercial', 'Landmark offices', 'teal']];
+  const cats = [['Villa', 'Luxury Villas', 'Private estates', 'golden'], ['Penthouse', 'Sky Penthouses', 'Above the city', 'mist'], ['Apartment', 'Apartments', 'Premium living', 'sand'], ['Plot', 'Plots & Land', 'Build your own', 'day'], ['Commercial', 'Commercial', 'Landmark offices', 'mist']];
   $('#cats').innerHTML = cats.map((c, i) => `<button class="cat rv d${i % 4}" data-cat="${c[0]}" aria-label="Browse ${c[1]}">${scene(c[0], c[3], i + 20, 600, 800)}<div><small>${c[2]}</small><b>${c[1]}</b></div></button>`).join('');
   const locs = [['Mumbai', 'Juhu · Worli · Bandra', 'Sea-facing towers and legacy bungalows in the financial capital.'], ['Delhi NCR', 'Lutyens · Gurugram', 'Embassy-belt addresses, farmhouses and Grade-A offices.'], ['Dubai', 'Palm · Downtown', 'Waterfront villas and sky residences in a global hub.'], ['Goa', 'North Goa', 'Coastal plots and holiday homes for second-home buyers.']];
   $('#locGrid').innerHTML = locs.map((l, i) => `<button class="loc rv d${i}" data-loc="${l[0]}"><small>${l[1]}</small><h3>${l[0]}</h3><p>${l[2]}</p><span>${PROPS.filter(p => p.city === l[0]).length} listings →</span></button>`).join('');
@@ -775,7 +781,9 @@ function bind() {
 
 
 /* ============ ultra polish ============ */
+function photo(sel, url) { const el = $(sel); if (!el || !url) return; const im = document.createElement('img'); im.className = 'ph'; im.src = url; im.alt = ''; im.decoding = 'async'; im.dataset.fb = 'ph'; el.appendChild(im); }
 function ultra() {
+  if (CONFIG.autoImages) { photo('#heroArt', 'img/hero.jpg'); photo('#sigArt', 'img/signature.jpg'); photo('#advArt', 'img/advisor.jpg'); }
   // split headline into masked lines
   const h1 = $('.hero h1.split');
   if (h1) { h1.innerHTML = h1.innerHTML.split(/<br\s*\/?>/i).map((l, i) => `<span class="ln"><span style="--i:${i}">${l}</span></span>`).join(''); }
