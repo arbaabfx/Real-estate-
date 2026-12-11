@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AURELIA Estates | Luxury Villas, Penthouses & Premium Properties</title>
+<meta name="description" content="Aurelia Estates — curated luxury villas, penthouses, apartments, plots and commercial spaces in Mumbai, Delhi NCR and Dubai. Private viewings by appointment.">
+<meta name="theme-color" content="#0B0A08">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="pre" id="pre"><div class="pre-in"><svg viewBox="0 0 64 64" width="64" height="64"><path d="M6 54 L32 8 L58 54 M18 54 L32 30 L46 54" fill="none" stroke="#C9A45C" stroke-width="2.5" stroke-linejoin="round" class="draw"/></svg><b>AURELIA</b><i>ESTATES</i></div></div>
+<div class="cur" id="cur"></div>
+<a class="skip" href="#properties">Skip to properties</a>
+
+<header class="nav" id="nav">
+  <a class="logo" href="#home" aria-label="Aurelia Estates home"><svg viewBox="0 0 64 64" width="30" height="30"><path d="M6 54 L32 8 L58 54 M18 54 L32 30 L46 54" fill="none" stroke="#C9A45C" stroke-width="3.5" stroke-linejoin="round"/></svg><span><b>AURELIA</b><i>ESTATES</i></span></a>
+  <nav class="links" id="links" aria-label="Main">
+    <a href="#properties">Properties</a><a href="#signature">Signature</a><a href="#locations">Locations</a><a href="#services">Services</a><a href="#tour">Virtual Tour</a><a href="#calculator">EMI</a><a href="#advisor">Advisor</a><a href="#contact">Contact</a>
+  </nav>
+  <div class="nav-r">
+    <button class="icn-btn" id="wishBtn" aria-label="Saved properties"><span data-ic="heart"></span><em id="wishCount">0</em></button>
+    <a class="btn btn-gold sm" href="#contact">Private Viewing</a>
+    <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
+  </div>
+</header>
+
+<main>
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-art" id="heroArt" aria-hidden="true"></div>
+  <div class="hero-shade"></div>
+  <div class="wrap hero-in">
+    <p class="eyebrow rv">Mumbai &nbsp;·&nbsp; Delhi NCR &nbsp;·&nbsp; Dubai</p>
+    <h1 class="rv d1">Homes Beyond<br><em>Ordinary</em></h1>
+    <p class="lead rv d2">A private collection of luxury villas, sky penthouses and landmark addresses — curated, verified and shown by appointment.</p>
+    <div class="hero-cta rv d3"><a class="btn btn-gold" href="#properties">Explore Collection</a><a class="btn btn-ghost" href="#contact">Book a Private Viewing</a></div>
+    <form class="finder glass rv d4" id="finder" aria-label="Property search">
+      <label>Location<select id="fLoc"><option value="all">All Cities</option><option>Mumbai</option><option>Delhi NCR</option><option>Dubai</option><option>Goa</option></select></label>
+      <label>Property Type<select id="fType"><option value="all">All Types</option><option>Villa</option><option>Penthouse</option><option>Apartment</option><option>Plot</option><option>Commercial</option></select></label>
+      <label>Bedrooms<select id="fBeds"><option value="0">Any</option><option value="3">3+</option><option value="4">4+</option><option value="5">5+</option></select></label>
+      <label>Purpose<select id="fFor"><option value="all">Buy or Rent</option><option>Buy</option><option>Rent</option></select></label>
+      <button class="btn btn-gold" type="submit"><span data-ic="search"></span> Search</button>
+    </form>
+  </div>
+  <a class="scroll-cue" href="#marquee" aria-label="Scroll down"><i></i></a>
+</section>
+
+<div class="marquee" id="marquee" aria-hidden="true"><div class="mq-t"><span>Luxury Villas</span><span>Sky Penthouses</span><span>Waterfront Residences</span><span>Private Estates</span><span>Premium Plots</span><span>Landmark Commercial</span><span>Luxury Villas</span><span>Sky Penthouses</span><span>Waterfront Residences</span><span>Private Estates</span><span>Premium Plots</span><span>Landmark Commercial</span></div></div>
+
+<!-- TRUST STRIP -->
+<section class="trust"><div class="wrap grid4">
+  <div class="tr rv"><span data-ic="shield"></span><b>Verified Listings</b><p>Every property is document-checked before it is shown.</p></div>
+  <div class="tr rv d1"><span data-ic="key"></span><b>Private Viewings</b><p>Unhurried, by-appointment tours with your advisor.</p></div>
+  <div class="tr rv d2"><span data-ic="handshake"></span><b>End-to-End Support</b><p>From shortlist to registration, legal and finance guidance.</p></div>
+  <div class="tr rv d3"><span data-ic="lock"></span><b>Discreet Dealings</b><p>Off-market opportunities shared with complete privacy.</p></div>
+</div></section>
+
+<!-- PROPERTIES -->
+<section class="sec" id="properties"><div class="wrap">
+  <header class="sec-h rv"><p class="eyebrow">The Collection</p><h2>Featured Properties</h2><p class="sub">Handpicked residences and investments. Prices shared on request.</p></header>
+  <div class="tabs rv" id="tabs" role="tablist" aria-label="Filter by property type"></div>
+  <div class="count rv" id="resCount"></div>
+  <div class="cards" id="cards"></div>
+  <p class="none" id="none" hidden>No property matches these filters. <button class="lnk" id="resetF">Reset filters</button></p>
+</div></section>
+
+<!-- SIGNATURE -->
+<section class="sig" id="signature"><div class="wrap sig-in">
+  <div class="sig-art rv" id="sigArt" aria-hidden="true"></div>
+  <div class="sig-txt rv d1">
+    <p class="eyebrow">Signature Residence</p>
+    <h2>The Aurelia Residence<br><em>Palm Crest, Mumbai</em></h2>
+    <p>A six-bedroom contemporary estate set across landscaped grounds with an infinity pool, private cinema and a double-height glass salon. Designed for people who value silence, space and skyline views.</p>
+    <ul class="amen" id="sigAmen"></ul>
+    <div class="hero-cta"><button class="btn btn-gold" data-open="p1">View Residence</button><a class="btn btn-ghost" href="#contact">Request Brochure</a></div>
+  </div>
+</div></section>
+
+<!-- CATEGORIES -->
+<section class="sec alt" id="categories"><div class="wrap">
+  <header class="sec-h rv"><p class="eyebrow">Browse By Lifestyle</p><h2>Find Your Kind of Luxury</h2></header>
+  <div class="cats" id="cats"></div>
+</div></section>
+
+<!-- LOCATIONS -->
+<section class="sec" id="locations"><div class="wrap">
+  <header class="sec-h rv"><p class="eyebrow">Prime Addresses</p><h2>Where We Operate</h2><p class="sub">Select a city to see its highlights and filter the collection.</p></header>
+  <div class="loc-grid" id="locGrid"></div>
+</div></section>
+
+<!-- SERVICES -->
+<section class="sec alt" id="services"><div class="wrap">
+  <header class="sec-h rv"><p class="eyebrow">Our Services</p><h2>Everything Property, Under One Roof</h2></header>
+  <div class="svc" id="svc"></div>
+</div></section>
+
+<!-- VIRTUAL TOUR -->
+<section class="sec" id="tour"><div class="wrap">
+  <header class="sec-h rv"><p class="eyebrow">Virtual Tour</p><h2>Walk the Estate</h2><p class="sub">Drag the panorama left or right, or use the arrow keys. Tap a hotspot to explore.</p></header>
+  <div class="pano rv" id="pano" tabindex="0" role="application" aria-label="Interactive panorama of a luxury estate">
+    <div class="pano-track" id="panoTrack"></div>
+    <div class="pano-hint glass">Drag to explore</div>
+    <div class="pano-info glass" id="panoInfo" aria-live="polite">Select a hotspot</div>
+  </div>
+</div></section>
+
+<!-- CALCULATOR -->
+<section class="sec alt" id="calculator"><div class="wrap calc-w">
+  <div class="rv"><p class="eyebrow">Plan Your Purchase</p><h2>EMI Calculator</h2><p class="sub left">Estimate your monthly instalment instantly. Figures are indicative; your lender's offer will apply.</p></div>
+  <form class="calc glass rv d1" id="calc" onsubmit="return false">
+    <label>Loan Amount <output id="oAmt"></output><input type="range" id="rAmt" min="50" max="1000" step="5" value="300"></label>
+    <label>Interest Rate (% p.a.) <output id="oRate"></output><input type="range" id="rRate" min="6" max="14" step="0.1" value="8.5"></label>
+    <label>Tenure (years) <output id="oYr"></output><input type="range" id="rYr" min="5" max="30" step="1" value="20"></label>
+    <div class="calc-out"><div><small>Monthly EMI</small><b id="emi">—</b></div><div><small>Total Interest</small><b id="tint">—</b></div><div><small>Total Payable</small><b id="ttot">—</b></div></div>
+    <div class="bar"><i id="barP"></i></div><div class="bar-l"><span>Principal</span><span>Interest</span></div>
+  </form>
+</div></section>
+
+<!-- PROCESS -->
+<section class="sec" id="process"><div class="wrap">
+  <header class="sec-h rv"><p class="eyebrow">How It Works</p><h2>A Seamless Journey</h2></header>
+  <ol class="steps" id="steps"></ol>
+</div></section>
+
+<!-- ADVISOR -->
+<section class="sec alt" id="advisor"><div class="wrap adv">
+  <div class="adv-art rv" id="advArt" aria-hidden="true"></div>
+  <div class="rv d1">
+    <p class="eyebrow">Your Advisor</p><h2>Meet Your Property Advisor</h2>
+    <p class="sub left">A dedicated advisor who understands your lifestyle, budget and long-term goals — and negotiates on your behalf.</p>
+    <ul class="ticks"><li>Personal shortlist matched to your brief</li><li>Honest guidance on pricing and documentation</li><li>Support through loan, legal and registration</li><li>After-sale help with interiors and property management</li></ul>
+    <p class="fine">RERA Reg. No: XXXXXXXXXX &nbsp;·&nbsp; <span>Placeholder — replace with the agent's registration number</span></p>
+  </div>
+</div></section>
+
+<!-- FAQ -->
+<section class="sec" id="faq"><div class="wrap narrow">
+  <header class="sec-h rv"><p class="eyebrow">Good to Know</p><h2>Frequently Asked Questions</h2></header>
+  <div class="faq" id="faqList"></div>
+</div></section>
+
+<!-- CONTACT -->
+<section class="sec contact" id="contact"><div class="wrap cwrap">
+  <div class="rv">
+    <p class="eyebrow">Get in Touch</p><h2>Book a Private Viewing</h2>
+    <p class="sub left">Tell us what you are looking for. Your advisor will respond with a curated shortlist.</p>
+    <ul class="cinfo">
+      <li><span data-ic="phone"></span><a id="telLink" href="#contact">+91 XXXXX XXXXX</a></li>
+      <li><span data-ic="whatsapp"></span><a id="waLink" href="#contact" target="_blank" rel="noopener">WhatsApp Concierge</a></li>
+      <li><span data-ic="mail"></span><a id="mailLink" href="#contact">hello@yourdomain.com</a></li>
+      <li><span data-ic="pin"></span><span>By appointment · Mumbai · Delhi NCR · Dubai</span></li>
+    </ul>
+  </div>
+  <form class="form glass rv d1" id="enq" novalidate>
+    <div class="row2"><label>Full Name<input id="eName" required autocomplete="name" placeholder="Your name"></label><label>Email<input id="eMail" type="email" required autocomplete="email" placeholder="you@email.com"></label></div>
+    <div class="row2"><label>Phone<input id="ePhone" type="tel" autocomplete="tel" placeholder="Optional"></label>
+    <label>Interested In<select id="eType"><option>Luxury Villa</option><option>Penthouse</option><option>Apartment</option><option>Plot / Land</option><option>Commercial</option><option>Selling my property</option><option>Investment advice</option></select></label></div>
+    <label>Preferred Property<input id="eProp" placeholder="e.g. Palm Crest Villa (optional)"></label>
+    <label>Message<textarea id="eMsg" rows="4" placeholder="Budget range, location, timeline…"></textarea></label>
+    <button class="btn btn-gold" type="submit">Send Enquiry</button>
+    <p class="form-note" id="formNote" role="status"></p>
+  </form>
+</div></section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <div class="f-grid">
+    <div><a class="logo" href="#home"><svg viewBox="0 0 64 64" width="28" height="28"><path d="M6 54 L32 8 L58 54 M18 54 L32 30 L46 54" fill="none" stroke="#C9A45C" stroke-width="3.5" stroke-linejoin="round"/></svg><span><b>AURELIA</b><i>ESTATES</i></span></a><p class="fine">Luxury real estate advisory for discerning buyers, sellers and investors.</p></div>
+    <div><h4>Explore</h4><a href="#properties">Properties</a><a href="#signature">Signature</a><a href="#locations">Locations</a><a href="#tour">Virtual Tour</a></div>
+    <div><h4>Services</h4><a href="#services">Buy &amp; Sell</a><a href="#services">Rentals</a><a href="#calculator">EMI Calculator</a><a href="#faq">FAQ</a></div>
+    <div><h4>Connect</h4><div class="soc"><a href="#" aria-label="Instagram" data-ic="instagram"></a><a href="#" aria-label="YouTube" data-ic="youtube"></a><a href="#" aria-label="LinkedIn" data-ic="linkedin"></a></div></div>
+  </div>
+  <p class="legal">© <span id="yr"></span> Aurelia Estates. Sample brand and listings for demonstration. All visuals are illustrative; details, availability and prices are subject to change. Property transactions are subject to applicable laws.</p>
+</div></footer>
+
+<a class="fab wa" id="fabWa" href="#contact" target="_blank" rel="noopener" aria-label="Chat on WhatsApp" data-ic="whatsapp"></a>
+<button class="fab top" id="toTop" aria-label="Back to top" data-ic="arrowup"></button>
+
+<!-- Property modal -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle" hidden>
+  <div class="m-bg" data-close></div>
+  <div class="m-box">
+    <button class="m-x" data-close aria-label="Close">&times;</button>
+    <div class="m-art" id="mArt"></div>
+    <div class="m-body">
+      <p class="eyebrow" id="mLoc"></p><h3 id="mTitle"></h3>
+      <div class="m-price" id="mPrice"></div>
+      <div class="specs" id="mSpecs"></div>
+      <p id="mDesc"></p>
+      <h5>Amenities</h5><ul class="amen" id="mAmen"></ul>
+      <div class="hero-cta"><button class="btn btn-gold" id="mView">Schedule Private Viewing</button><a class="btn btn-ghost" id="mWa" target="_blank" rel="noopener" href="#">WhatsApp Enquiry</a><button class="btn btn-ghost" id="mSave">Save</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Wishlist drawer -->
+<aside class="drawer" id="drawer" aria-label="Saved properties" hidden>
+  <div class="m-bg" data-dclose></div>
+  <div class="d-box"><div class="d-h"><b>Saved Properties</b><button class="m-x" data-dclose aria-label="Close">&times;</button></div><div id="dList"></div></div>
+</aside>
+
+<script src="script.js"></script>
+</body>
+</html>
